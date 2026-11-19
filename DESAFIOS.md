@@ -49,3 +49,17 @@ Um sistema interno com usuário comum e administrador. O usuário é uma estrutu
 Um conversor com um recurso disponível apenas na edição PRO. A edição é definida por um arquivo de licença com formato binário próprio, que inclui um cabeçalho e um checksum. Sem uma licença válida, o programa abre em modo gratuito. O objetivo é liberar o recurso PRO.
 
 **Abordagem:** engenharia reversa do formato do arquivo e do cálculo do checksum para forjar uma licença válida, ou patching da verificação que decide o modo de execução.
+
+## Challenge 9 — Keygen
+
+Um programa pede um nome e um serial. O serial não é fixo: ele é calculado a partir do nome por uma fórmula própria. O objetivo é escrever um gerador que produza um serial válido para qualquer nome.
+
+**Abordagem:** engenharia reversa da função de geração para reconstruir o algoritmo e reproduzi-lo em um programa próprio.
+
+## Challenge 10 — Validação em miniservidor
+
+Primeiro desafio com dois executáveis. O `login.exe` pede usuário e senha, e manda tudo para o `miniservidor.exe` por um named pipe; quem decide se o acesso é concedido é o miniservidor, não o login. Em caso de sucesso, o miniservidor devolve um selo (ASCII art) que o login exibe; em caso de falha, esse selo nunca é enviado.
+
+**Regra do desafio:** a pasta `NAOACESSE/` simula um servidor fora do alcance do atacante. Não leia `miniservidor.c`, não abra `miniservidor.exe` em um depurador e não o trate como um crackme comum. A única interação válida com o miniservidor é através do `login.exe` ou da comunicação pelo pipe.
+
+**Abordagem:** patching do `login.exe` mostra "Acesso Liberado!" sem a senha correta, mas sem o selo real (ele nunca chega, porque o miniservidor não o envia); a solução completa, respeitando a regra acima, é automatizar tentativas de senha (um PIN de 4 dígitos) pelo canal legítimo, como um ataque de força bruta contra uma API.

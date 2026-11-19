@@ -33,14 +33,23 @@ desafios-cracking/
 │   └── jackpot.c
 ├── challenge7/
 │   └── painel_admin.c
-└── challenge8/
-    └── conversor_licenca.c
+├── challenge8/
+│   └── conversor_licenca.c
+├── challenge9/
+│   └── nome_serial.c
+└── challenge10/
+    ├── login.c
+    └── NAOACESSE/
+        └── miniservidor.c
 ```
 
 - **`<nome>.c`:** código-fonte do executável proposto como desafio.
+- **`<nome>.exe`:** executável já compilado, para treinar sem instalar um compilador.
 - **`analise.md`:** documentação das investigações e descobertas realizadas durante a engenharia reversa.
 
 Cada desafio possui seu próprio diretório, mantendo os códigos e suas respectivas análises organizados e independentes. A lista completa dos desafios, com o mecanismo de cada um, está em [DESAFIOS.md](DESAFIOS.md).
+
+> **Challenge 10:** a pasta `NAOACESSE/` simula um servidor fora do alcance de quem ataca. Não abra o código-fonte nem o executável dela; a regra é resolver o desafio só através do `login.exe` e da comunicação entre os dois processos.
 
 ## Como compilar
 
