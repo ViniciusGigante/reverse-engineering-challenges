@@ -1,0 +1,7 @@
+# Arquivos gerados ao resolver os desafios
+licenca.dat
+*.dat
+
+# Objetos intermediários
+*.o
+*.obj
