@@ -10,24 +10,28 @@
 
 O autor é um aprendiz de engenharia reversa que está construindo seus próprios crackmes para treinar, propositalmente mais simples que os encontrados em bancos públicos (como o Crackmes.one). A motivação declarada é preencher uma lacuna: a maioria dos desafios públicos já assume anti-debugging, anti-patching e lógica avançada, o que afasta quem está começando do zero absoluto.
 
-Duas coisas derivam diretamente dessa premissa, e **nenhuma mudança de estrutura deve contradizê-las**:
+Três coisas derivam diretamente dessa premissa, e **nenhuma mudança de estrutura deve contradizê-las**:
 
 1. **Progressão é mais importante que dificuldade isolada.** Um desafio só vale a pena existir se ensinar algo que o anterior não ensinou.
 2. **Cada desafio precisa ser compreensível depois de resolvido.** Por isso todo `.c` é compilado sem otimização (`-O0`) — o objetivo é que o código decompilado se pareça o máximo possível com o código-fonte original, preservando nomes de fluxo e variáveis locais reconhecíveis. Otimização agressiva (`-O2`, `-s`) é uma técnica válida para desafios *futuros e avançados*, nunca para a trilha introdutória.
+3. **Um desafio nunca é uma réplica funcional do software real — é o menor programa que isola e demonstra o ponto de proteção que interessa.** O objetivo não é recriar o Adobe ou o Grand Chase por inteiro; é extrair *só* o mecanismo que você quer ensinar (ex: "função crítica validada do lado do servidor", "quantidade de recurso plausível dado o tempo decorrido") e construir o programa mínimo que demonstra esse ponto. Isso mantém o repositório leve e focado, e evita que um desafio vire um projeto de software completo por acidente.
 
 ---
 
-## 2. A decisão central: trilhas por **mecanismo de proteção**, não por tipo de programa
+## 2. A decisão central: trilhas por **tipo de programa**, mecanismo documentado via glossário
 
-A ideia original era organizar por "tipo de programa" (ex: minigames, ferramentas, sistemas com papéis). Essa ideia foi descartada em favor de organizar por **o que está sendo protegido e como** — porque é esse o eixo que realmente ensina uma habilidade transferível. "Tipo de programa" vira só o disfarce/tema de um desafio dentro de uma trilha, não a trilha em si.
+A primeira versão deste documento organizava as trilhas por **mecanismo de proteção** (ex: `estado-e-sessao/`, `aleatoriedade/`), com o tipo de programa como só um "tema" dentro de cada uma. Essa decisão foi revertida depois de uma objeção prática: nomes de mecanismo são abstratos demais para quem está começando do zero absoluto — ninguém navegando o repositório pela primeira vez sabe, de antemão, o que significa `estado-e-sessao` ou por que isso é interessante. Nomes de **tipo de programa** (`minijogos/`, `apps-licenciados/`, `games/`) são imediatamente convidativos e compreensíveis, mesmo sem vocabulário técnico prévio.
 
-Foram considerados três eixos possíveis antes de decidir:
+A decisão final, portanto, é: **trilhas físicas (pastas) organizadas por tipo de programa**, com o mecanismo de proteção **documentado em prosa**, não codificado no nome da pasta — isso preserva o benefício original da ideia anterior (saber qual habilidade transferível está em jogo) sem o custo de nomes pouco convidativos.
 
-| Eixo | O que descreve | Por que não virou o critério principal |
-|---|---|---|
-| Mecanismo de proteção | O que o programa usa pra se defender (comparação direta, hash, estado em memória, RNG, arquivo/protocolo, integridade do binário) | **Escolhido.** É o que determina qual *técnica de ataque* a pessoa precisa aprender. |
-| Tipo de programa | O disfarce (jogo, conversor, painel admin, sistema cliente-servidor) | Vira o "tema" de um desafio dentro de uma trilha, não a trilha em si — senão a mesma técnica (ex: patch de estado) se repete em trilhas diferentes sem ensinar nada novo. |
-| Técnica de ataque | O que a pessoa precisa fazer (análise estática, patch de dado, patch de instrução, keygen, engenharia de formato, força bruta via protocolo) | Aparece **dentro** de cada desafio como parte da solução, não é uma trilha — a mesma trilha de mecanismo normalmente usa 2-3 técnicas diferentes dependendo da abordagem escolhida (ver os `analise.md`, que sempre trazem "método recomendado" + alternativas). |
+Dois artefatos cobrem essa documentação de mecanismo (ver seção 4-A):
+
+- **`GLOSSARIO.md`** (raiz do repositório): define cada mecanismo real de proteção uma única vez, em linguagem simples + termo técnico real entre parênteses + exemplo prático. Pesquisado a partir de como a indústria de verdade nomeia essas categorias (licenciamento/ativação, servidor autoritativo, detecção comportamental/estatística, ofuscação/anti-tamper, watermarking/fingerprinting, formato de arquivo/protocolo, keygen, estado em memória, PRNG previsível), não inventado ad-hoc.
+- **`info.md`** (um por trilha): lista os desafios daquela trilha, como um `DESAFIOS.md` em miniatura, e aponta — em linguagem simples, linkando pro `GLOSSARIO.md` quando o termo técnico aparecer — qual é o ponto forte de cada desafio.
+
+Essa divisão de trabalho é o que evita duplicar a mesma explicação de conceito em vários lugares: o conceito é definido **uma vez** no glossário; cada `info.md` só referencia.
+
+A ambiguidade de "um programa pode se encaixar em mais de um tipo" não desaparece com essa escolha — ela é esperada e aceita (ex: um desafio pode ser tematicamente um jogo e, ao mesmo tempo, usar licenciamento). A regra prática é: **cada desafio escolhe um tipo de programa dominante como sua pasta física**, e pode ensinar mais de um mecanismo ao mesmo tempo (o `info.md` e o `analise.md` documentam todos os mecanismos relevantes daquele desafio, não só um).
 
 ---
 
@@ -37,13 +41,18 @@ Foram considerados três eixos possíveis antes de decidir:
 desafios-cracking/
 ├── inicio/                 ← trilha introdutória (os 10 desafios originais, intocados)
 │   ├── challenge1/ ... challenge10/
-├── credenciais/            ← trilha 2 em diante (nomes definitivos na seção 4)
-├── estado-e-sessao/
-├── aleatoriedade/
-├── arquivos-e-protocolos/
-├── integridade-binario/    ← trilha ainda vazia, ver seção 4.5
+├── minijogos/              ← jogos simples de console/terminal, um processo só
+│   ├── challenge1/ ...
+│   └── info.md
+├── apps-licenciados/       ← licenciamento, ativação, função crítica server-side
+│   ├── challenge1/ ...
+│   └── info.md
+├── games/                  ← jogos complexos (ver seção 4.2 — trilha confirmada, construção futura)
+│   └── info.md
+├── (outras trilhas de tipo de programa, conforme surgirem)
 ├── README.MD
 ├── ARQUITETURA.md          ← este arquivo
+├── GLOSSARIO.md            ← mecanismos de proteção reais, definidos uma única vez
 └── DESAFIOS.md             ← índice narrativo de todos os desafios, por trilha
 ```
 
@@ -57,39 +66,33 @@ Os 10 desafios de `inicio/` **misturam, propositalmente, vários mecanismos dife
 
 ## 4. As trilhas definidas e o raciocínio de cada uma
 
-A primeira tentativa de nomear trilhas (ex.: separar "comparação direta" de "ofuscação de segredo" em categorias distintas) foi corrigida: ambas são, na prática, a mesma coisa do ponto de vista de quem ataca — **um segredo que o usuário precisa fornecer**, independente de estar em texto puro, ofuscado por XOR, derivado por uma fórmula ou verificado por hash. A granularidade certa consolida pelo **objeto protegido**, não pelo detalhe de implementação.
+Cada trilha é um **tipo de programa**, não um mecanismo. O(s) mecanismo(s) que cada desafio ensina são documentados no `info.md` da trilha e no `analise.md` do desafio, usando os termos definidos em `GLOSSARIO.md` — nunca codificados no nome da pasta.
 
-### 4.1 `credenciais/` — "o que eu preciso saber pra entrar?"
+### 4.1 `apps-licenciados/` — ferramentas e aplicativos com algum recurso pago/bloqueado
 
-Cobre qualquer desafio cujo núcleo seja: o usuário fornece algo (senha, serial, PIN, nome+código) e o programa decide se está certo. Dentro dessa trilha cabem como técnicas variadas: comparação direta (`strcmp`), ofuscação reversível (XOR, substituição), validação por fórmula/regras, validação por hash (não reversível), geração determinística a partir de uma chave (keygen).
+Cobre desafios cujo disfarce é um aplicativo "comercial": um conversor, uma ferramenta, um editor, algo com uma função básica grátis e um recurso extra que só libera mediante licença/ativação. O mecanismo típico é **licenciamento e ativação** (seção correspondente no glossário), podendo evoluir para **servidor autoritativo** em desafios mais avançados (a função paga de verdade não existe no cliente, só no "servidor").
 
-Equivalentes em `inicio/`: challenges 1, 2, 3, 4, 9.
+Equivalentes em `inicio/`: challenge 8 (ainda dentro de `inicio/`, não duplicado aqui — ver seção 3 sobre `inicio/` permanecer intocado).
 
-### 4.2 `estado-e-sessao/` — "o que o programa está lembrando sobre mim agora?"
+Inspiração real citada pelo autor: Adobe (funções nativas que rodam do lado do servidor, não só uma checagem de licença local).
 
-Cobre qualquer desafio em que a resposta não depende só da entrada atual, mas de **algo que o programa guarda durante a execução**: contadores de tentativa, flags de bloqueio, nível de permissão de um usuário, qualquer dado que precise ser seguido via variável global, `.bss`/`.data`, ou heap (ponteiros e structs).
+### 4.2 `minijogos/` — jogos simples, console/terminal, um processo só
 
-Equivalentes em `inicio/`: challenges 5, 7.
+Cobre jogos pequenos e leves (Minesweeper e equivalentes), sem gráfico além de texto, sem rede. O mecanismo típico aqui tende a ser **estado em memória** (tabuleiro, pontuação, vidas) e **aleatoriedade previsível** (sorteio de posições, cartas, símbolos).
 
-### 4.3 `aleatoriedade/` — "esse sorteio é mesmo imprevisível?"
+Equivalentes em `inicio/`: challenge 5, 6, 7 ensinam peças desse mesmo tipo de mecanismo, mas em disfarces diferentes (terminal bloqueado, caça-níquel, painel admin) — permanecem em `inicio/`, não são duplicados aqui.
 
-Cobre qualquer desafio cujo resultado deveria parecer aleatório para quem joga, mas na prática depende de um gerador determinístico (PRNG) com semente rastreável ou algoritmo reconhecível (LCG, por exemplo). O aprendizado central é a diferença entre "aleatório" e "determinístico com entropia insuficiente", e quando vale mais a pena prever o algoritmo versus simplesmente automatizar tentativas (brute-force do lado de fora).
+### 4.3 `games/` — jogos com mecânica de progressão e validação de trilha de eventos (confirmada, construção futura)
 
-Equivalentes em `inicio/`: challenge 6.
+Trilha confirmada, mas sem desafio construído ainda no momento em que este documento foi escrito. O mecanismo central planejado é a **detecção comportamental/estatística** (ver glossário): validar se um resultado (moedas ganhas, nível de progresso) é plausível dado o histórico de eventos e o tempo decorrido — diferente de "estado em memória" simples, porque aqui não existe um único valor certo/errado, existe uma faixa de comportamento esperado.
 
-### 4.4 `arquivos-e-protocolos/` — "o que está sendo validado fora do processo em si?"
+**Restrição importante de escopo (ligada ao princípio 3 da seção 1):** o objetivo não é recriar um jogo completo (o autor citou o Grand Chase, ~14GB, como inspiração de mecânica, mas explicitamente **não** como algo a reconstruir). A ideia de desafio em mente é inspirada no jogo mobile *Merge Plane*: um avião percorre um circuito, cada volta completa gera moedas, moedas acumuladas compram novos aviões de nível 1, e dois aviões do mesmo nível podem ser fundidos em um de nível superior. Tudo isso é simulável em texto puro, com contadores e um array de níveis — sem gráfico, sem engine, sem rede — enquanto ainda preserva o ponto didático central: auditar se a progressão (moedas, nível alcançado) é consistente com o tempo decorrido e o histórico de fusões.
 
-Cobre qualquer desafio em que o dado relevante não vive só na memória do processo, mas **atravessa uma fronteira**: um arquivo em disco com formato próprio (layout de struct serializada, checksum, assinatura), ou uma mensagem trocada entre dois processos (pipes nomeados, sockets). O fio condutor é que, nesses casos, **patch local no binário não resolve o problema de verdade** — é preciso entender o formato ou o protocolo, não só o fluxo de um único executável.
+Por ensinar um mecanismo sem nenhum precedente em `inicio/`, o primeiro desafio desta trilha deve, por padrão, mirar o nível mais avançado da régua de dificuldade (ver seção 5) — não é um bom candidato a trilha "fácil".
 
-Equivalentes em `inicio/`: challenges 8, 10.
+### 4.4 Trilhas futuras não definidas ainda
 
-> Nota de nomenclatura: esta trilha já foi cogitada como "programas assinados". Esse nome foi descartado porque gera ambiguidade com assinatura digital real (certificados, Authenticode) — o que não é o que os desafios 8/10 fazem. "Arquivos e protocolos" descreve com precisão o que de fato está em jogo: dados estruturados fora do processo.
-
-### 4.5 `integridade-binario/` — "o programa percebe que está sendo mexido?" (trilha futura, ainda vazia)
-
-É a única trilha sem nenhum precedente em `inicio/`. Cobre anti-debug (`IsDebuggerPresent`, detecção de timing), checksum do próprio código em tempo de execução, ofuscação de fluxo de controle (flattening, opaque predicates) e packers simples. É deliberadamente a trilha mais avançada, porque é a primeira vez que o **próprio binário** se torna um adversário ativo contra a análise, em vez de só validar um dado passivamente.
-
-Quando um LLM for criar o primeiro desafio dessa trilha, o cuidado principal é: ainda assim compilar com `-O0` e documentar explicitamente qual mecanismo de defesa está sendo introduzido, para não misturar "o programa decompila mal porque está otimizado" com "o programa decompila mal porque tem anti-análise de propósito" — são aprendizados diferentes.
+Outros tipos de programa vão naturalmente precisar de trilha própria conforme surgirem ideias — por exemplo, algo em torno de **detecção de bot/fingerprinting** (um app que simula um "portão" que só libera acesso a quem passa num teste de comportamento, inspirado nos testes de JavaScript em navegador que sites usam) ou **ofuscação e anti-tamper** (a trilha "integridade-binario" cogitada anteriormente, ainda sem nome de tipo-de-programa definido e sem desafio construído). Novas trilhas são criadas sob demanda, seguindo o checklist da seção 8 — este documento não tenta prever todo o catálogo de antemão.
 
 ---
 
@@ -97,7 +100,7 @@ Quando um LLM for criar o primeiro desafio dessa trilha, o cuidado principal é:
 
 **O desafio #1 de qualquer trilha nova deve ser mais difícil que o challenge 10 de `inicio/`.** As trilhas novas não reiniciam a régua de dificuldade — elas continuam dali para cima, cada uma aprofundando seu mecanismo específico.
 
-Isso tem uma consequência prática para quem for gerar desafios: antes de escrever o desafio #1 de uma trilha nova, releia o `analise.md` do challenge 7 e do challenge 10 de `inicio/` (os dois mais avançados da trilha introdutória) e garanta que o novo desafio exige pelo menos um passo a mais de raciocínio ou uma camada a mais de indireção do que eles — por exemplo, se `estado-e-sessao/` challenge 1 for sobre permissões, ele deveria envolver algo que o challenge 7 de `inicio/` não tinha (múltiplos usuários na mesma struct, uma lista encadeada em vez de um único ponteiro, uma validação cruzada entre dois campos).
+Isso tem uma consequência prática para quem for gerar desafios: antes de escrever o desafio #1 de uma trilha nova, releia o `analise.md` do challenge 7 e do challenge 10 de `inicio/` (os dois mais avançados da trilha introdutória) e garanta que o novo desafio exige pelo menos um passo a mais de raciocínio, uma camada a mais de indireção, ou um mecanismo (`GLOSSARIO.md`) sem precedente nenhum em `inicio/`. Um bom exemplo é a trilha `games/` (seção 4.3): seu primeiro desafio não é só "mais um estado em memória com permissões" (o que o challenge 7 de `inicio/` já cobre) — ele introduz **detecção comportamental/estatística**, um mecanismo inteiramente novo, o que justifica mirar o nível mais avançado da régua desde a primeira entrada.
 
 ---
 
@@ -106,7 +109,7 @@ Isso tem uma consequência prática para quem for gerar desafios: antes de escre
 Todo desafio, em qualquer trilha, tem um `analise.md` seguindo **exatamente** esta estrutura (fixada a partir do padrão do `challenge1/analise.md`, o primeiro escrito):
 
 1. **Aviso de spoiler** no topo.
-2. **Tabela de resumo**: nível, linguagem, plataforma, objetivo, ferramentas sugeridas.
+2. **Tabela de resumo**: nível, linguagem, plataforma, objetivo, ferramentas sugeridas, e **mecanismo(s)** (usando os termos definidos em `GLOSSARIO.md`, linkando pra lá — um desafio pode ter mais de um mecanismo).
 3. **"O que o código faz"**: narrativa do fluxo, com o trecho de código central citado.
 4. **"Pontos fortes"**, separados em duplo olhar — didático (o que o desafio ensina de propósito) e de código (boas práticas defensivas presentes, mesmo que o desafio ainda seja "quebrável").
 5. **"Pontos fracos"**: as fraquezas deliberadas que tornam o desafio resolvível, listadas objetivamente.
@@ -115,6 +118,18 @@ Todo desafio, em qualquer trilha, tem um `analise.md` seguindo **exatamente** es
 8. **"Como o desafio poderia ser mais difícil"**: lista de evoluções possíveis — esta seção é o link direto com a seção 5 deste documento (progressão de dificuldade), e é o primeiro lugar que um LLM deve consultar ao imaginar o *próximo* desafio da mesma trilha.
 
 Quando um desafio ainda não foi resolvido/testado na prática (documentado só a partir da leitura do `.c`), isso é declarado explicitamente logo no topo do arquivo, junto ao aviso de spoiler — nunca se apresenta uma solução não verificada como testada.
+
+---
+
+## 6-A. O contrato do `info.md` (um por trilha)
+
+Todo diretório de trilha de tipo-de-programa (exceto `inicio/`, que já tem seu próprio `DESAFIOS.md` cumprindo esse papel) tem um `info.md` na raiz, com esta estrutura:
+
+1. **Que tipo de software é esse, e por que ele costuma se proteger.** Contexto breve — pode citar um exemplo real conhecido (como os exemplos de Adobe/Grand Chase que originaram as trilhas `apps-licenciados/` e `games/`), deixando claro que os desafios da trilha são *inspirados* nesses exemplos, nunca réplicas deles (ver princípio 3, seção 1).
+2. **Tabela de desafios da trilha**, no mesmo espírito do `DESAFIOS.md` da raiz, mas escopada só a essa trilha, com uma coluna de **ponto(s) forte(s)**: a explicação do mecanismo em linguagem simples, com o termo técnico entre parênteses linkando pra entrada correspondente em `GLOSSARIO.md`.
+3. **O que a pessoa vai precisar aprender ou enfrentar** nessa trilha como um todo — um parágrafo de fechamento, dando o fio condutor entre os desafios (por que estão todos na mesma trilha, o que eles têm em comum além do tema de disfarce).
+
+Um `info.md` de trilha ainda sem nenhum desafio construído (como `games/` no momento em que este documento foi escrito) ainda existe, mas com a tabela vazia e uma nota explícita de que a trilha está confirmada, porém aguardando o primeiro desafio.
 
 ---
 
@@ -130,13 +145,15 @@ Quando um desafio ainda não foi resolvido/testado na prática (documentado só 
 
 ## 8. Checklist para criar um novo desafio (para um LLM seguir)
 
-1. Confirmar a qual trilha o desafio pertence (seção 4) — se nenhuma categoria existente encaixa, isso é sinal de que talvez seja necessária uma trilha nova, não de que o desafio deve ser forçado numa categoria errada.
-2. Verificar a regra de progressão (seção 5): o desafio precisa ser mais difícil que o challenge 10 de `inicio/` (se for o #1 de uma trilha nova) ou mais difícil que o desafio anterior da mesma trilha.
-3. Escrever o `.c` compilável com `gcc -O0` (exceto `integridade-binario/`, que tem regras próprias a definir quando chegar a hora).
-4. Garantir que o desafio ensina **algo que o anterior não ensinou** — não repetir a mesma técnica de ataque sem adicionar uma camada nova de dificuldade ou um mecanismo novo.
-5. Escrever o `analise.md` seguindo o contrato da seção 6, sempre indicando se a solução foi testada na prática ou só derivada da leitura do código-fonte.
-6. Atualizar o `DESAFIOS.md` com a entrada do novo desafio na trilha correspondente.
-7. Se o desafio introduzir um mecanismo genuinamente novo (não previsto nas seções 4.1 a 4.5), parar e propor ao autor se isso merece uma trilha nova antes de simplesmente encaixá-lo em uma existente.
+1. Confirmar a qual trilha de **tipo de programa** o desafio pertence (seção 4) — se nenhum tipo existente encaixa (e o disfarce não é só uma variação de um já existente), isso é sinal de que talvez seja necessária uma trilha nova, não de que o desafio deve ser forçado numa categoria errada.
+2. Verificar o princípio do programa mínimo (seção 1, item 3): o desafio isola o mecanismo que interessa, sem tentar ser uma réplica funcional completa do software real que o inspirou.
+3. Confirmar qual(is) mecanismo(s) (seção `GLOSSARIO.md`) o desafio vai ensinar — se for um mecanismo sem entrada ainda no glossário, escrever a entrada nova lá antes de prosseguir.
+4. Verificar a regra de progressão (seção 5): o desafio precisa ser mais difícil que o challenge 10 de `inicio/` (se for o #1 de uma trilha nova) ou mais difícil que o desafio anterior da mesma trilha.
+5. Escrever o `.c` compilável com `gcc -O0` (exceto trilhas de ofuscação/anti-tamper, que terão regras próprias a definir quando chegarem a existir).
+6. Garantir que o desafio ensina **algo que o anterior não ensinou** — não repetir a mesma técnica de ataque sem adicionar uma camada nova de dificuldade ou um mecanismo novo.
+7. Escrever o `analise.md` seguindo o contrato da seção 6 (incluindo o campo de mecanismo linkado ao glossário), sempre indicando se a solução foi testada na prática ou só derivada da leitura do código-fonte.
+8. Atualizar o `info.md` da trilha (contrato da seção 6-A) e o `DESAFIOS.md` da raiz com a entrada do novo desafio.
+9. Se o desafio introduzir um **tipo de programa** genuinamente novo (não previsto na seção 4), parar e propor ao autor se isso merece uma trilha nova antes de simplesmente encaixá-lo em uma existente.
 
 ---
 
